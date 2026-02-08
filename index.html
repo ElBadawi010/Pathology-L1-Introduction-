@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Dr. El-Sayed El-Badawy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 650px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        header h1 { color: var(--primary); margin: 0; font-size: 1.5rem; letter-spacing: 0.5px; }
+        header p { color: #7f8c8d; font-size: 0.9rem; margin-top: 5px; font-weight: 500; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 20px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; }
+        .btn:hover { transform: scale(1.05); }
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: 0.95rem; text-align: left; transition: 0.3s; position: relative; font-weight: 500; color: #555; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        .explanation-box { display: none; background: #e8f4f8; border-left: 4px solid var(--primary); padding: 15px; margin-top: 15px; text-align: left; border-radius: 8px; font-size: 0.9rem; line-height: 1.6; }
+        .explanation-title { font-weight: bold; color: var(--primary); margin-bottom: 5px; display: block; text-transform: uppercase; font-size: 0.8rem; }
+        .screen { display: none; animation: fadeIn 0.5s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; font-size: 0.9rem; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; flex-wrap: wrap; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.85rem; color: white; display: flex; align-items: center; gap: 8px; transition: opacity 0.3s; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+        .progress-bar { width: 100%; height: 6px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        footer { margin-top: 25px; font-size: 0.8rem; color: #aaa; border-top: 1px solid #eee; padding-top: 15px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 30px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90" alt="Icon"></div>
+        <h3>Medical Quiz Challenge</h3>
+        <p>30 Questions | 30 Sec Each</p>
+        <button class="btn" onclick="startQuiz()">Start Medical Quiz</button>
+    </div>
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color: var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div id="explanation" class="explanation-box">
+            <span class="explanation-title">💡 Explanation:</span>
+            <span id="explanation-text"></span>
+        </div>
+        <button id="next-btn" class="btn" style="display:none; margin-top:20px;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+    <div id="result-screen" class="screen">
+        <h2>Quiz Complete!</h2>
+        <div style="font-size: 3rem; font-weight: bold; color: var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; display:inline-block; margin-bottom:20px; font-weight:600;" id="rank-text">Student</div>
+        <div class="contact-card">
+            <strong>👨‍⚕️ Instructor Follow-up:</strong>
+            <p style="margin:5px 0 15px 0; color:#555;">Please send your score to Dr. El-Sayed for evaluation.</p>
+            <div style="font-weight:600; color:#333;">📱 01065615878 <br> 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Send via Telegram ✈️</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">Send via WhatsApp 💬</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Try Again 🔄</button>
+    </div>
+    <footer style="direction: ltr;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+<audio id="success-sound" src="https://actions.google.com/sounds/v1/cartoon/cartoon_boing.ogg"></audio>
+<script>
+    // =======================================================
+    // YOU MUST FILL THIS ARRAY WITH 20 QUESTIONS FROM THE FILE
+    // DO NOT LEAVE IT EMPTY. WRITE THE FULL JSON DATA HERE.
+    // =======================================================
+    const questions = [
+        {
+            "question": "Pathology serves as a 'bridge' between which two major fields of study?",
+            "options": [
+                "Anatomy and Physiology",
+                "Basic Medical Sciences and Clinical Medical Sciences",
+                "Surgery and Internal Medicine",
+                "Histology and Biochemistry"
+            ],
+            "correct": 1,
+            "explanation": "According to the lecture, Pathology is defined as the 'bridge' between basic medical sciences (like anatomy, histology, physiology) and clinical medical sciences (like medicine, surgery, obs & gyne)."
+        },
+        {
+            "question": "Which of the following best defines 'Disease' based on the lecture content?",
+            "options": [
+                "A state of feeling unwell or in pain.",
+                "A purely genetic deviation from normal structure.",
+                "A state exhibiting anatomical, physiological, or biochemical deviation from the normal.",
+                "The presence of bacteria or viruses in the blood."
+            ],
+            "correct": 2,
+            "explanation": "Disease is strictly defined in the slides as 'A state in which an individual exhibits an anatomical, physiological, or biochemical deviation from the normal'."
+        },
+        {
+            "question": "In the context of Etiology, how are 'Predisposing factors' defined?",
+            "options": [
+                "Direct causes responsible for the disease.",
+                "Internal factors like endocrine disturbances.",
+                "Risk factors that make an individual more susceptible to disease.",
+                "The outcome or fate of the disease."
+            ],
+            "correct": 2,
+            "explanation": "Predisposing factors are described as risk factors (like obesity, poor ventilation) which make an individual more susceptible to a disease than others, distinct from exciting/direct factors."
+        },
+        {
+            "question": "Which of the following is considered an 'Exciting factor' causing hypoxia via 'Inadequate oxygenation'?",
+            "options": [
+                "Arterial occlusion (Ischemia)",
+                "Anemia",
+                "Heart or lung disease",
+                "Trauma"
+            ],
+            "correct": 2,
+            "explanation": "The slides classify Hypoxia causes into three categories. 'Inadequate oxygenation' is specifically linked to heart or lung disease. Arterial occlusion causes Ischemia, and Anemia causes decreased O2 carrying capacity."
+        },
+        {
+            "question": "Pathogenesis is best described as:",
+            "options": [
+                "The scientific study of the cause of disease.",
+                "The mechanism and sequence of events involved in disease development.",
+                "The forecast of the course and termination of a disease.",
+                "The structural changes induced in cells and organs."
+            ],
+            "correct": 1,
+            "explanation": "Pathogenesis is defined in the lecture as 'The process by which a disease develops; mechanisms and sequence of events involved in disease development'."
+        },
+        {
+            "question": "What distinguishes a 'Symptom' from a 'Sign'?",
+            "options": [
+                "A symptom is objective; a sign is subjective.",
+                "A symptom is measured by the physician; a sign is felt by the patient.",
+                "A symptom is the patient's complaint in their own words; a sign is an objective medical observation.",
+                "There is no difference; they are synonyms."
+            ],
+            "correct": 2,
+            "explanation": "A symptom is subjective and observed by the patient (e.g., pain). A sign is objective and determined by the physician during physical examination (e.g., elevated blood pressure)."
+        },
+        {
+            "question": "Which term refers to 'additional pathological changes that aggravate the original disease'?",
+            "options": [
+                "Prognosis",
+                "Pathogenesis",
+                "Complications",
+                "Etiology"
+            ],
+            "correct": 2,
+            "explanation": "Complications are defined as additional pathological changes that aggravate the original disease, occurring during or after the termination of the usual course."
+        },
+        {
+            "question": "What is the primary difference between an Excision biopsy and an Incision biopsy?",
+            "options": [
+                "Excision is for fluids; Incision is for solid tissue.",
+                "Excision removes the entire lesion (Therapeutic); Incision removes part of the lesion (Diagnostic).",
+                "Excision is done post-mortem; Incision is done during life.",
+                "Excision uses a needle; Incision uses a scalpel."
+            ],
+            "correct": 1,
+            "explanation": "The slides state: Excision biopsy is the therapeutic surgical resection of the *entire* lesion. Incision biopsy is the surgical resection of *part* of the lesion for diagnosis."
+        },
+        {
+            "question": "Which biopsy technique is best suited for superficial lesions using a specific 'punch' tool?",
+            "options": [
+                "Needle biopsy",
+                "Punch biopsy",
+                "Excision biopsy",
+                "Fine needle aspiration"
+            ],
+            "correct": 1,
+            "explanation": "Punch biopsy is explicitly described as obtaining a 'punch of tissue' from 'superficial lesions'."
+        },
+        {
+            "question": "A 'Core/Trucut biopsy' is typically utilized for:",
+            "options": [
+                "Scraping surface epithelium.",
+                "Aspirating fluids from cysts.",
+                "Obtaining a core of tissue from deep-seated lesions using a large-bore needle.",
+                "Removing an entire tumor therapeutically."
+            ],
+            "correct": 2,
+            "explanation": "Needle/core/Trucut biopsy involves taking a core of tissue from 'deep seated lesions' using 'large-bore needles', sometimes radiologically guided."
+        },
+        {
+            "question": "What is the main limitation of Exfoliative Cytology compared to Brush Biopsy?",
+            "options": [
+                "Exfoliative cytology is invasive.",
+                "Exfoliative cytology only captures surface cells, whereas Brush Biopsy captures the complete transepithelial tissue sample.",
+                "Exfoliative cytology requires anesthesia.",
+                "Exfoliative cytology cannot be used for the oral cavity."
+            ],
+            "correct": 1,
+            "explanation": "The diagram comparing the two shows Exfoliative Cytology captures 'Only Surface Cells', while Brush Biopsy uses a stiff bristle to collect cells from 'all layers of the epithelium' (Complete Transepithelial)."
+        },
+        {
+            "question": "Which chemical is the mandatory standard for immediate specimen fixation?",
+            "options": [
+                "90% Ethanol",
+                "10% Formaldehyde (Formalin) buffered to a neutral pH",
+                "Glutaraldehyde",
+                "Saline solution"
+            ],
+            "correct": 1,
+            "explanation": "The slides state: 'Immediate specimen fixation is mandatory. The widely used fixative is 10% formaldehyde (Formalin) buffered to a neutral pH.'"
+        },
+        {
+            "question": "Which of the following is NOT a function of proper fixation?",
+            "options": [
+                "Preventing decomposition and autolysis.",
+                "Preserving morphology.",
+                "Enhancing microbial and fungal growth.",
+                "Minimizing the loss of molecular components."
+            ],
+            "correct": 2,
+            "explanation": "Fixation is designed to 'Minimize microbial/fungal growth', not enhance it. It also prevents autolysis and preserves morphology."
+        },
+        {
+            "question": "What is the primary purpose of Intraoperative Consultation?",
+            "options": [
+                "To preserve the tissue for future research.",
+                "To determine the blood type of the patient.",
+                "To provide a rapid diagnosis during the operation to guide important surgical decisions.",
+                "To teach medical students anatomy."
+            ],
+            "correct": 2,
+            "explanation": "Intraoperative consultation involves 'Rapid microscopic examination' needed for 'important decisions during operation'."
+        },
+        {
+            "question": "Which technique is commonly used for Intraoperative Consultation?",
+            "options": [
+                "Paraffin embedding",
+                "Frozen section technique",
+                "Electron microscopy",
+                "Flow cytometry"
+            ],
+            "correct": 1,
+            "explanation": "The methods listed for intraoperative consultation are 'Frozen section technique' and 'Imprint cytologic slides'."
+        },
+        {
+            "question": "Prognosis depends on all of the following EXCEPT:",
+            "options": [
+                "The disease itself.",
+                "The patient's related factors.",
+                "Effective management.",
+                "The microscopic brand of the microscope used."
+            ],
+            "correct": 3,
+            "explanation": "Prognosis depends on the disease itself, patient's related factors, and effective management. The equipment brand is irrelevant."
+        },
+        {
+            "question": "In the classification of diseases, 'Degeneration' and 'Inflammation' fall under:",
+            "options": [
+                "Congenital diseases",
+                "Hereditary diseases",
+                "Acquired diseases",
+                "Genetic mutations"
+            ],
+            "correct": 2,
+            "explanation": "The classification chart lists Congenital & Hereditary as one branch, and Acquired diseases as the other, which includes Degeneration, Inflammation, Circulatory disturbance, and Tumors."
+        },
+        {
+            "question": "Which of the following is an example of an Endogenous (internal) acquired etiological factor?",
+            "options": [
+                "Microbes (Viruses/Bacteria)",
+                "Trauma",
+                "Endocrine & circulatory disturbance",
+                "Chemical poisons"
+            ],
+            "correct": 2,
+            "explanation": "Endogenous factors are internal, such as endocrine & circulatory disturbances. Microbes, trauma, and poisons are Exogenous (environmental)."
+        },
+        {
+            "question": "Anemia causes hypoxia through which specific mechanism?",
+            "options": [
+                "Ischemia (arterial occlusion)",
+                "Decreased oxygen carrying capacity of the RBCs",
+                "Inadequate oxygenation in the lungs",
+                "Venous congestion"
+            ],
+            "correct": 1,
+            "explanation": "Hypoxia caused by Anemia is categorized under 'Decreased oxygen carrying capacity of the RBCs'."
+        },
+        {
+            "question": "Which stain is standard for routine microscopic examination?",
+            "options": [
+                "Silver stain",
+                "Hematoxylin and Eosin (H&E)",
+                "Gram stain",
+                "Periodic acid-Schiff (PAS)"
+            ],
+            "correct": 1,
+            "explanation": "The slides state: 'Sections should be stained by Hematoxylin and Eosin (H&E) for microscopic examination.'"
+        },
+        {
+            "question": "Immunohistochemistry utilizes what specific agents to identify cell products or surface markers?",
+            "options": [
+                "Radioactive isotopes",
+                "Specific monoclonal antibodies",
+                "Heavy metal dyes",
+                "Fluorescent bacteria"
+            ],
+            "correct": 1,
+            "explanation": "Immunohistochemistry is described as using 'Specific monoclonal antibodies' to help identify cell products or surface markers."
+        },
+        {
+            "question": "Fine Needle Aspiration (FNA) is primarily used for:",
+            "options": [
+                "Removing large tumors.",
+                "Fluid aspiration from a lesion for cytologic smear preparation.",
+                "Obtaining a large chunk of bone.",
+                "Scraping the skin surface."
+            ],
+            "correct": 1,
+            "explanation": "FNA is defined as 'fluid aspiration from the lesion tissue by a fine needle for cytologic smear preparation'."
+        },
+        {
+            "question": "The term 'Gross' in Anatomic Pathology refers to:",
+            "options": [
+                "The total weight of the patient.",
+                "Examination by the naked eye (macroscopic).",
+                "The disgusting nature of the disease.",
+                "Microscopic analysis."
+            ],
+            "correct": 1,
+            "explanation": "Gross examination involves recognition of anatomic landmarks and localization of the lesion without a microscope (as opposed to microscopic examination)."
+        },
+        {
+            "question": "When discussing epidemiology, 'Incidence' refers to:",
+            "options": [
+                "The total number of cases in a population.",
+                "The number of deaths caused by the disease.",
+                "The new cases of a certain condition within a specified period.",
+                "The number of people cured."
+            ],
+            "correct": 2,
+            "explanation": "Incidence is defined as 'The new cases of certain condition within a specified period of time in certain population', whereas Prevalence is the total number of cases."
+        },
+        {
+            "question": "Autopsy differs from Biopsy in that Autopsy is performed:",
+            "options": [
+                "During surgery.",
+                "Using a robot.",
+                "Post-mortem (after death).",
+                "On living patients only."
+            ],
+            "correct": 2,
+            "explanation": "Biopsy is a specimen from the lesion during life. Autopsy is a specimen from the lesion post-mortem."
+        },
+        {
+            "question": "What does the suffix '-ology' in 'Etiology' signify?",
+            "options": [
+                "The pain of.",
+                "The treatment of.",
+                "The scientific study of.",
+                "The origin of."
+            ],
+            "correct": 2,
+            "explanation": "The slide breaks down 'Etiology': 'etio-' means causation, and '-ology' means 'the scientific study of something'."
+        },
+        {
+            "question": "Which of the following is considered a 'Physical agent' in the etiology of acquired diseases?",
+            "options": [
+                "Viruses",
+                "Radiation",
+                "Acids",
+                "Autoimmune reactions"
+            ],
+            "correct": 1,
+            "explanation": "Physical agents listed include: trauma, heat, cold, and radiation. Viruses are infectious; acids are chemical."
+        },
+        {
+            "question": "Surgical pathology is mandatory for all the following EXCEPT:",
+            "options": [
+                "Diagnosis (identifying the disease).",
+                "Determination of treatment.",
+                "Follow up to determine effectiveness of therapy.",
+                "Immediate cure of genetic disorders."
+            ],
+            "correct": 3,
+            "explanation": "Surgical pathology is used for Diagnosis, Determination of treatment, and Follow up. It does not instantaneously cure genetic disorders."
+        },
+        {
+            "question": "The Greek word 'Pathos' in Pathology translates to:",
+            "options": [
+                "Study",
+                "Suffering",
+                "Blood",
+                "Organ"
+            ],
+            "correct": 1,
+            "explanation": "Pathology is defined as Scientific Study (logos) of Disease (pathos, suffering)."
+        },
+        {
+            "question": "If a patient has low tissue oxygen due to arterial occlusion, the specific term for this cause is:",
+            "options": [
+                "Anemia",
+                "Ischemia",
+                "Dysplasia",
+                "Hyperplasia"
+            ],
+            "correct": 1,
+            "explanation": "Hypoxia caused by arterial occlusion is specifically termed 'Ischemia'."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 30;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        currentQuestionIndex = 0;
+        score = 0;
+        loadQuestion();
+    }
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = questions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            optionsContainer.appendChild(button);
+        });
+        startTimer();
+    }
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft} Sec`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft} Sec`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = questions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = questions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            const audio = document.getElementById("success-sound");
+            audio.volume = 0.5;
+            audio.play().catch(e => console.log("Audio requires interaction"));
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+        }
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+    function showExplanation() {
+        const currentQuestion = questions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        const percentage = Math.round((score / questions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        let rank = "Medical Student 📚";
+        if (percentage >= 50) rank = "GP 🩺";
+        if (percentage >= 80) rank = "Specialist 🔬";
+        if (percentage >= 95) rank = "Consultant 🏆";
+        document.getElementById('rank-text').innerText = rank;
+        const message = `Hello Dr. El-Sayed, I finished the quiz with Rank: ${rank} and Score: ${percentage}%`;
+        const encodedMsg = encodeURIComponent(message);
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+</script>
+</body>
+</html>
